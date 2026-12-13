@@ -145,26 +145,28 @@ export function TelaSite() {
       </div>
 
       {ehAdmin && naInicial && (
-        <div className="fixed bottom-6 right-6 z-[45] flex flex-col-reverse items-end gap-3">
-          <Bolinha rotulo="Publicar matérias importadas na página inicial" desligado={publicando} aoClicar={() => void publicarNoticiasImportadas()}>
-            {publicando ? <LoaderCircle className="size-5 animate-spin" /> : <Upload className="size-5" />}
-          </Bolinha>
-          <Bolinha grande rotulo={modoEdicao ? "Concluir edição" : "Editar o site"} aoClicar={() => (modoEdicao ? (mudou ? void descartarOuManter() : setEditando(false)) : setEditando(true))}>
-            {modoEdicao ? <Check className="size-6" /> : <Pencil className="size-6" />}
-          </Bolinha>
+        <>
+          <div className="fixed bottom-6 left-4 z-[45] lg:left-[17rem]">
+            <Bolinha grande rotulo={modoEdicao ? "Concluir edição" : "Editar o site"} aoClicar={() => (modoEdicao ? (mudou ? void descartarOuManter() : setEditando(false)) : setEditando(true))}>
+              {modoEdicao ? <Check className="size-6" /> : <Pencil className="size-6" />}
+            </Bolinha>
+          </div>
           <AnimatePresence>
             {modoEdicao && (
-              <>
+              <div className="fixed bottom-6 right-6 z-[45] flex flex-col items-end gap-3">
                 <Bolinha key="add" ordem={0} rotulo="Adicionar campo no fim" aoClicar={() => ed.adicionar(null, "dentro")}><Plus className="size-5" /></Bolinha>
-                <Bolinha key="undo" ordem={1} rotulo="Desfazer" desligado={historico.length === 0} aoClicar={desfazer}><Undo2 className="size-5" /></Bolinha>
-                <Bolinha key="save" ordem={2} rotulo="Publicar alterações" destaque={mudou} desligado={!mudou || publicando} aoClicar={() => void publicar()}>
+                <Bolinha key="auto" ordem={1} rotulo="Anexar matérias automaticamente" desligado={publicando} aoClicar={() => void publicarNoticiasImportadas()}>
+                  {publicando ? <LoaderCircle className="size-5 animate-spin" /> : <Upload className="size-5" />}
+                </Bolinha>
+                <Bolinha key="undo" ordem={2} rotulo="Desfazer" desligado={historico.length === 0} aoClicar={desfazer}><Undo2 className="size-5" /></Bolinha>
+                <Bolinha key="save" ordem={3} rotulo="Publicar alterações" destaque={mudou} desligado={!mudou || publicando} aoClicar={() => void publicar()}>
                   {publicando ? <LoaderCircle className="size-5 animate-spin" /> : <Save className="size-5" />}
                 </Bolinha>
-                <Bolinha key="x" ordem={3} rotulo="Descartar alterações" desligado={!mudou} aoClicar={() => void descartar()}><X className="size-5" /></Bolinha>
-              </>
+                <Bolinha key="x" ordem={4} rotulo="Descartar alterações" desligado={!mudou} aoClicar={() => void descartar()}><X className="size-5" /></Bolinha>
+              </div>
             )}
           </AnimatePresence>
-        </div>
+        </>
       )}
     </ProvedorSite>
   );

@@ -46,7 +46,7 @@ export function TelaSistema() {
       await banco.salvar("paginas", "inicio", { ...atualizada, atualizadoEm: new Date().toISOString(), atualizadoPor: usuario?.nome ?? "" }, false);
       esquecerMaterias();
       registrarEvento(usuario, "Publicou matérias importadas", `${quantidade} matérias disponíveis no site`);
-      modal.aviso("sucesso", "Matérias publicadas", "O quadro de últimas notícias foi adicionado ao fim da página inicial. Os quadros existentes foram preservados.");
+      modal.aviso("sucesso", "Matérias publicadas", "O quadro com as 12 matérias mais recentes foi colocado logo abaixo da manchete. Os quadros existentes foram preservados.");
     } catch (e) {
       modal.aviso("erro", "Não foi possível publicar", mensagemAmigavel(e));
     } finally {

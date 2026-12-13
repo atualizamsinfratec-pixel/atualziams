@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import DOMPurify from "dompurify";
-import { Bold, Heading2, Italic, Link2, List, LoaderCircle, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Bold, Heading2, Italic, Link2, List, ListPlus, LoaderCircle, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { banco, type Filtro } from "../shared/dados";
 import type { ConfigSite, Materia } from "../shared/types";
-import { CONFIG_PADRAO, carregarConfig, esquecerMaterias } from "../shared/conteudo";
+import { CONFIG_PADRAO, carregarConfig, carregarPagina, esquecerMaterias } from "../shared/conteudo";
+import { incluirNoticiasImportadas } from "../shared/publicacao";
 import { hojeISO } from "../shared/arvore";
 import { mensagemAmigavel } from "../shared/mensagens";
 import { useModal } from "../shared/ui/Modal";
@@ -24,7 +25,33 @@ export function TelaNoticias() {
   const [busca, setBusca] = useState("");
   const [temMais, setTemMais] = useState(false);
   const [buscando, setBuscando] = useState(false);
+  const [publicandoImportadas, setPublicandoImportadas] = useState(false);
   const hoje = hojeISO();
+
+  const anexarImportadas = async () => {
+    setPublicandoImportadas(true);
+    try {
+      const quantidade = await banco.contar("materias");
+      if (!quantidade) {
+        modal.aviso("info", "Nenhuma matéria disponível", "Importe um backup ou publique notícias antes de anexá-las ao site.");
+        return;
+      }
+      const pagina = await carregarPagina();
+      const atualizada = incluirNoticiasImportadas(pagina);
+      if (atualizada === pagina) {
+        modal.aviso("info", "As notícias já estão no site", "O quadro de últimas notícias já está na página inicial.");
+        return;
+      }
+      await banco.salvar("paginas", "inicio", { ...atualizada, atualizadoEm: new Date().toISOString(), atualizadoPor: usuario?.nome ?? "" }, false);
+      esquecerMaterias();
+      registrarEvento(usuario, "Anexou notícias ao site", `${quantidade} matérias disponíveis`);
+      modal.aviso("sucesso", "Notícias adicionadas", "O quadro de últimas notícias foi colocado logo abaixo da manchete, sem alterar os outros blocos.");
+    } catch (e) {
+      modal.aviso("erro", "Não foi possível anexar as notícias", mensagemAmigavel(e));
+    } finally {
+      setPublicandoImportadas(false);
+    }
+  };
 
   const carregar = async (antesDe?: string) => {
     const onde: Filtro[] = [];
@@ -95,7 +122,12 @@ export function TelaNoticias() {
   }, [itens, busca]);
 
   return (
-    <Pagina titulo="Notícias" texto="Publique, destaque ou tire do ar. A estrela coloca a notícia na manchete do site." acoes={<button className="botao botao-marca" onClick={() => abrirForm()}><Plus className="size-4" /> Nova notícia</button>}>
+    <Pagina titulo="Notícias" texto="Publique, destaque ou tire do ar. A estrela coloca a notícia na manchete do site." acoes={<>
+      <button type="button" className="botao botao-claro" title="Adiciona automaticamente as matérias disponíveis à página inicial." onClick={() => void anexarImportadas()} disabled={publicandoImportadas}>
+        {publicandoImportadas ? <LoaderCircle className="size-4 animate-spin" /> : <ListPlus className="size-4" />} Anexar matérias
+      </button>
+      <button type="button" className="botao botao-marca" onClick={() => abrirForm()}><Plus className="size-4" /> Nova notícia</button>
+    </>}>
       <Cartao className="flex flex-col gap-4">
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
           <input className="campo" placeholder="Filtrar pelo título (nas notícias carregadas)" aria-label="Filtrar pelo título" value={busca} onChange={(e) => setBusca(e.target.value)} />
