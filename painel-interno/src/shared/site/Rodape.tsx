@@ -28,7 +28,7 @@ export function Rodape() {
   return (
     <footer className="relative mt-16 border-t border-linha bg-cartao">
       {aoEditarParte && (
-        <button onClick={() => aoEditarParte("rodape")} className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-tinta text-white shadow-cartao transition hover:scale-105" aria-label="Editar rodapé">
+        <button onClick={() => aoEditarParte("rodape")} className="absolute left-4 top-4 flex size-9 items-center justify-center rounded-full bg-tinta text-white shadow-cartao transition hover:scale-105" aria-label="Editar rodapé">
           <Pencil className="size-4" />
         </button>
       )}
